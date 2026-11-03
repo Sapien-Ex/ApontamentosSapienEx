@@ -19,7 +19,11 @@ export function Modal({ aberto, titulo, onFechar, children }: ModalProps) {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (aberto && !dialog.open) dialog.showModal()
+    if (aberto && !dialog.open) {
+      dialog.showModal()
+      // Sem isso o navegador foca o primeiro botão (o X do cabeçalho).
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    }
     if (!aberto && dialog.open) dialog.close()
   }, [aberto])
 
