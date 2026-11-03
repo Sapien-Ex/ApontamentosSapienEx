@@ -146,7 +146,7 @@ export function FuncionariosPage() {
         }
       />
 
-      <div role="radiogroup" aria-label="Filtrar por status" className="mb-4 inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs">
+      <div role="group" aria-label="Filtrar por status" className="mb-4 inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs">
         {OPCOES_FILTRO.map((opcao) => {
           const selecionado = filtro === opcao.valor
           const quantidade = todos.filter((f) => passaNoFiltro(f, opcao.valor)).length
@@ -154,8 +154,7 @@ export function FuncionariosPage() {
             <button
               key={opcao.valor}
               type="button"
-              role="radio"
-              aria-checked={selecionado}
+              aria-pressed={selecionado}
               onClick={() => setFiltro(opcao.valor)}
               className={
                 'rounded-md px-3 py-1.5 text-sm font-medium transition ' +
