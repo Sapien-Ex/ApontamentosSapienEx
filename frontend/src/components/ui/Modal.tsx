@@ -5,6 +5,7 @@ interface ModalProps {
   aberto: boolean
   titulo: string
   onFechar: () => void
+  largo?: boolean
   children: ReactNode
 }
 
@@ -12,7 +13,7 @@ interface ModalProps {
  * Modal sobre o <dialog> nativo (fundo escuro, foco preso e Esc já vêm do navegador).
  * O conteúdo só é montado com o modal aberto, então cada abertura começa com o formulário limpo.
  */
-export function Modal({ aberto, titulo, onFechar, children }: ModalProps) {
+export function Modal({ aberto, titulo, onFechar, largo = false, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const idTitulo = useId()
 
@@ -36,7 +37,10 @@ export function Modal({ aberto, titulo, onFechar, children }: ModalProps) {
         evento.preventDefault()
         onFechar()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-white p-0 text-slate-800 shadow-xl backdrop:bg-slate-900/50"
+      className={
+        'm-auto w-[calc(100%-2rem)] rounded-xl bg-white p-0 text-slate-800 shadow-xl backdrop:bg-slate-900/50 ' +
+        (largo ? 'max-w-2xl' : 'max-w-lg')
+      }
     >
       {aberto && (
         <>

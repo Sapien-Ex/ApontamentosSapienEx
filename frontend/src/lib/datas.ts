@@ -70,6 +70,16 @@ export function periodoAtual(hoje = new Date()): Periodo {
   return periodo(new Date(ano, mesInicio, 20), new Date(ano, mesInicio + 1, 19))
 }
 
+/** Texto do filtro de datas; início ou fim vazios significam "sem limite". */
+export function descreverPeriodo(inicio: string, fim: string): string {
+  if (inicio && fim) {
+    return inicio === fim ? formatarData(inicio) : `${formatarData(inicio)} a ${formatarData(fim)}`
+  }
+  if (inicio) return `a partir de ${formatarData(inicio)}`
+  if (fim) return `até ${formatarData(fim)}`
+  return 'todo o histórico'
+}
+
 /** { 2026-10-20, 2026-11-19 } → "out-nov 2026"; virando o ano → "dez 2026-jan 2027". */
 export function rotuloPeriodo({ inicio, fim }: Periodo): string {
   const de = deISO(inicio)

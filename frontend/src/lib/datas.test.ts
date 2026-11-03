@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   deISO,
+  descreverPeriodo,
   diaDaSemana,
   formatarData,
   paraISO,
@@ -66,6 +67,14 @@ describe('atalhos de período', () => {
     const esperado = { inicio: '2026-12-20', fim: '2027-01-19' }
     expect(periodoAtual(dia(2026, 12, 25))).toEqual(esperado)
     expect(periodoAtual(dia(2027, 1, 5))).toEqual(esperado)
+  })
+
+  it('descrição do filtro de datas', () => {
+    expect(descreverPeriodo('2026-10-20', '2026-11-19')).toBe('20/10/2026 a 19/11/2026')
+    expect(descreverPeriodo('2026-11-03', '2026-11-03')).toBe('03/11/2026')
+    expect(descreverPeriodo('2026-11-03', '')).toBe('a partir de 03/11/2026')
+    expect(descreverPeriodo('', '2026-11-03')).toBe('até 03/11/2026')
+    expect(descreverPeriodo('', '')).toBe('todo o histórico')
   })
 
   it('rótulo do período', () => {
