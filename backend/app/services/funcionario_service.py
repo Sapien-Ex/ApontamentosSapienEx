@@ -19,14 +19,14 @@ def criar(session: Session, dados: FuncionarioCreate) -> Funcionario:
 def listar(session: Session, ativo: bool | None = None) -> list[Funcionario]:
     consulta = select(Funcionario).order_by(Funcionario.nome)
     if ativo is not None:
-        consulta = consulta.where(Funcionario.ativo == True)
+        consulta = consulta.where(Funcionario.ativo == ativo)
     return list(session.scalars(consulta).all())
 
 
 def obter(session: Session, funcionario_id: UUID) -> Funcionario:
     funcionario = session.get(Funcionario, funcionario_id)
     if funcionario is None:
-        raise HTTPException(status_code=404, details="Funcionário não encontrado!")
+        raise HTTPException(status_code=404, detail="Funcionário não encontrado!")
     return funcionario
 
 
