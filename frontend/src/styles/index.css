@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/* Cores da SapienEx. Usadas como bg-primary, text-accent, border-primary-soft etc. */
+@theme {
+  --color-primary: #0a3958;
+  --color-primary-hover: #072b43;
+  --color-primary-soft: #e7eef4;
+  --color-accent: #e65100;
+  --color-accent-hover: #c44500;
+  --color-accent-soft: #fdf0e8;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-primary);
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+
+  /* Ícone do calendário/relógio dos inputs nativos com cursor de clique. */
+  input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
