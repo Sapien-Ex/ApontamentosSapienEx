@@ -1,5 +1,6 @@
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string
+  readonly VITE_AGENTE_URL?: string
 }
 
 interface ImportMeta {
