@@ -1,6 +1,8 @@
-import { Clock3, ClipboardList, Users } from 'lucide-react'
+import { Clock3, ClipboardList, Sparkles, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { ChatAgenteProvider } from '../agente/ChatAgenteProvider'
+import { WidgetAgente } from '../agente/WidgetAgente'
 
 function ItemMenu({ to, icone, children }: { to: string; icone: ReactNode; children: ReactNode }) {
   return (
@@ -21,37 +23,47 @@ function ItemMenu({ to, icone, children }: { to: string; icone: ReactNode; child
 
 export function AppLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-3 bg-primary px-4 text-white shadow-md md:px-6">
-        <Clock3 className="size-6 text-accent" aria-hidden />
-        <span className="text-xl font-bold tracking-tight">
-          Sapien<span className="text-accent">Track</span>
-        </span>
-        <span className="hidden border-l border-white/20 pl-3 text-sm text-white/70 sm:inline">
-          Apontamento de horas · SapienEx
-        </span>
-      </header>
+    // O provider fica em volta de tudo: widget e página "Assistente" compartilham a mesma conversa.
+    <ChatAgenteProvider>
+      <div className="flex min-h-screen flex-col">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 bg-primary px-4 text-white shadow-md md:px-6">
+          <Clock3 className="size-6 text-accent" aria-hidden />
+          <span className="text-xl font-bold tracking-tight">
+            Sapien<span className="text-accent">Track</span>
+          </span>
+          <span className="hidden border-l border-white/20 pl-3 text-sm text-white/70 sm:inline">
+            Apontamento de horas · SapienEx
+          </span>
+          {/* Widget do assistente no canto direito do cabeçalho */}
+          <WidgetAgente />
+        </header>
 
-      <div className="flex flex-1 flex-col md:flex-row">
-        <nav aria-label="Menu principal" className="border-b border-slate-200 bg-white md:w-56 md:shrink-0 md:border-r md:border-b-0">
-          <ul className="flex gap-1 p-2 md:flex-col md:p-3">
-            <li>
-              <ItemMenu to="/funcionarios" icone={<Users className="size-4" aria-hidden />}>
-                Funcionários
-              </ItemMenu>
-            </li>
-            <li>
-              <ItemMenu to="/apontamentos" icone={<ClipboardList className="size-4" aria-hidden />}>
-                Apontamentos
-              </ItemMenu>
-            </li>
-          </ul>
-        </nav>
+        <div className="flex flex-1 flex-col md:flex-row">
+          <nav aria-label="Menu principal" className="border-b border-slate-200 bg-white md:w-56 md:shrink-0 md:border-r md:border-b-0">
+            <ul className="flex gap-1 p-2 md:flex-col md:p-3">
+              <li>
+                <ItemMenu to="/funcionarios" icone={<Users className="size-4" aria-hidden />}>
+                  Funcionários
+                </ItemMenu>
+              </li>
+              <li>
+                <ItemMenu to="/apontamentos" icone={<ClipboardList className="size-4" aria-hidden />}>
+                  Apontamentos
+                </ItemMenu>
+              </li>
+              <li>
+                <ItemMenu to="/assistente" icone={<Sparkles className="size-4" aria-hidden />}>
+                  Assistente
+                </ItemMenu>
+              </li>
+            </ul>
+          </nav>
 
-        <main className="min-w-0 flex-1 p-4 md:p-8">
-          <Outlet />
-        </main>
+          <main className="min-w-0 flex-1 p-4 md:p-8">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </ChatAgenteProvider>
   )
 }

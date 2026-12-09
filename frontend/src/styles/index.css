@@ -25,3 +25,13 @@
     cursor: pointer;
   }
 }
+
+/* Brilho que corre no texto "Consultando..." do assistente (ai-composer.tsx). */
+@keyframes aic-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
