@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # config.py fica em sapientrack/backend/app/core/.
@@ -18,6 +19,9 @@ class Settings(BaseSettings):
     database_url: str
     test_database_url: str | None = None
     cors_origins: list[str] = ["http://localhost:5173"]
+    jwt_secret: str = Field(min_length=32)
+    jwt_expiracao_minutos: int = Field(default=480)
+    sql_echo: bool = False
 
 
 settings = Settings()
