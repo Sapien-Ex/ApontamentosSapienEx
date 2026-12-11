@@ -14,6 +14,7 @@ class UsuarioRead(BaseModel):
     papel: Papel
     ativo: bool
     funcionario_id: uuid.UUID | None
+    funcionario_nome: str | None
     created_at: datetime
 
 
