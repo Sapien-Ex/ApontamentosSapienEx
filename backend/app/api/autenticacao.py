@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
@@ -62,3 +63,14 @@ def admin_logado(usuario: UsuarioLogado) -> Usuario:
 
 
 AdminLogado = Annotated[Usuario, Depends(admin_logado)]
+
+
+# Não é um Depends: o funcionario_id vem de lugares diferentes (URL, corpo ou do
+# apontamento no banco), então a rota chama esta função à mão. Passa calada ou dá 403.
+def garantir_acesso_ao_funcionario(usuario: Usuario, funcionario_id: UUID) -> None:
+    if usuario.papel == Papel.ADMIN:
+        return
+    if usuario.funcionario_id != funcionario_id:
+        raise HTTPException(
+            status_code=403, detail="Você só pode acessar os seus próprios dados."
+        )

@@ -16,10 +16,14 @@ def criar(session: Session, dados: FuncionarioCreate) -> Funcionario:
     return funcionario
 
 
-def listar(session: Session, ativo: bool | None = None) -> list[Funcionario]:
+def listar(
+    session: Session, ativo: bool | None = None, funcionario_id: UUID | None = None
+) -> list[Funcionario]:
     consulta = select(Funcionario).order_by(Funcionario.nome)
     if ativo is not None:
         consulta = consulta.where(Funcionario.ativo == ativo)
+    if funcionario_id is not None:
+        consulta = consulta.where(Funcionario.id == funcionario_id)
     return list(session.scalars(consulta).all())
 
 
