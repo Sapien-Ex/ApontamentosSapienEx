@@ -36,8 +36,9 @@ def atualizar(
     funcionario = obter(session, funcionario_id)
     for campo, valor in dados.model_dump(exclude_unset=True).items():
         setattr(funcionario, campo, valor)
-        session.commit()
-        session.refresh(funcionario)
+
+    session.commit()
+    session.refresh(funcionario)
     return funcionario
 
 
