@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 
 from app.core.database import SessionDep
 from app.core.seguranca import ler_token
-from app.models.usuario import Usuario
+from app.models.usuario import Papel, Usuario
 
 # Lê o cabeçalho "Authorization: Bearer <token>" e devolve só o token.
 # tokenUrl: a rota de login que o botão "Authorize" do Swagger usa.
@@ -35,8 +35,7 @@ def usuario_logado(
             headers=_CABECALHO_401,
         )
 
-    # 3. O token é válido, mas o usuário foi apagado ou desativado. Lendo do banco a
-    # cada request, desativar um acesso derruba o login na hora.
+    # 3. O token é válido, mas o usuário foi apagado ou desativado.
     usuario = session.get(Usuario, usuario_id)
     if usuario is None or not usuario.ativo:
         raise HTTPException(
@@ -49,3 +48,17 @@ def usuario_logado(
 
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_logado)]
+
+
+# Dependência em cima de outra: o FastAPI resolve primeiro o UsuarioLogado (401 se não
+# souber quem é) e só depois confere o papel (403: sabe quem é, mas não pode).
+def admin_logado(usuario: UsuarioLogado) -> Usuario:
+    if usuario.papel != Papel.ADMIN:
+        raise HTTPException(
+            status_code=403,
+            detail="Apenas administradores podem fazer isso.",
+        )
+    return usuario
+
+
+AdminLogado = Annotated[Usuario, Depends(admin_logado)]
