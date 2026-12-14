@@ -2,7 +2,13 @@ import uuid
 from datetime import date, time
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, computed_field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 from app.services.calculo_horas import calcular_total_horas, validar_horarios
 
@@ -29,6 +35,15 @@ class ApontamentoUpdate(BaseModel):
     saida_almoco: time | None = None
     volta_almoco: time | None = None
     hora_saida: time | None = None
+
+    # Só os campos obrigatórios. saida_almoco e volta_almoco podem vir null: é assim
+    # que se tira o almoço de um dia.
+    @field_validator("data", "hora_entrada", "hora_saida")
+    @classmethod
+    def nao_pode_ser_nulo(cls, valor):
+        if valor is None:
+            raise ValueError("Este campo não pode ser nulo.")
+        return valor
 
 
 class ApontamentoRead(BaseModel):
