@@ -2,7 +2,14 @@ import uuid
 from datetime import datetime
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.models.usuario import Papel
 
@@ -20,6 +27,21 @@ class UsuarioCreate(BaseModel):
                 "Um acesso de FUNCIONARIO precisa estar ligado a um funcionário."
             )
         return self
+
+
+class UsuarioUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    papel: Papel | None = None
+    ativo: bool | None = None
+    senha: str | None = Field(default=None, min_length=8, max_length=128)
+
+    @field_validator("papel", "ativo", "senha")
+    @classmethod
+    def nao_pode_ser_nulo(cls, valor):
+        if valor is None:
+            raise ValueError("Este campo não pode ser nulo.")
+        return valor
 
 
 class UsuarioRead(BaseModel):

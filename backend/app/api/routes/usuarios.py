@@ -3,9 +3,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
-from app.api.autenticacao import admin_logado
+from app.api.autenticacao import AdminLogado, admin_logado
 from app.core.database import SessionDep
-from app.schemas.usuario import UsuarioCreate, UsuarioRead
+from app.schemas.usuario import UsuarioCreate, UsuarioRead, UsuarioUpdate
 from app.services import usuario_service
 
 # dependencies vale para todas as rotas deste router: só ADMIN entra, inclusive nas
@@ -30,3 +30,10 @@ def listar_usuarios(session: SessionDep):
 @router.get("/{usuario_id}", response_model=UsuarioRead, status_code=HTTPStatus.OK)
 def obter_usuario(session: SessionDep, usuario_id: UUID):
     return usuario_service.obter(session, usuario_id)
+
+
+@router.patch("/{usuario_id}", response_model=UsuarioRead, status_code=HTTPStatus.OK)
+def atualizar_usuario(
+    session: SessionDep, usuario_id: UUID, dados: UsuarioUpdate, admin: AdminLogado
+):
+    return usuario_service.atualizar(session, usuario_id, dados, admin)

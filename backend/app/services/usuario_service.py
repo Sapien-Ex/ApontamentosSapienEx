@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.seguranca import gerar_hash, senha_confere
 from app.models.funcionario import Funcionario
-from app.models.usuario import Usuario
-from app.schemas.usuario import UsuarioCreate
+from app.models.usuario import Papel, Usuario
+from app.schemas.usuario import UsuarioCreate, UsuarioUpdate
 
 
 def normalizar_email(email: str) -> str:
@@ -97,4 +97,48 @@ def obter(session: Session, usuario_id: UUID) -> Usuario:
     usuario = session.get(Usuario, usuario_id)
     if usuario is None:
         raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+    return usuario
+
+
+def atualizar(
+    session: Session, usuario_id: UUID, dados: UsuarioUpdate, admin: Usuario
+) -> Usuario:
+
+    usuario = obter(session, usuario_id)
+    dados_novos = dados.model_dump(exclude_unset=True)
+
+    if usuario.id == admin.id:
+        if dados_novos.get("ativo") is False:
+            raise HTTPException(
+                status_code=422, detail="Você não pode desativar o próprio acesso."
+            )
+        if "papel" in dados_novos and dados_novos["papel"] != Papel.ADMIN:
+            raise HTTPException(
+                status_code=422, detail="Você não pode tirar o próprio papel de ADMIN."
+            )
+
+    papel_final = dados_novos.get("papel", usuario.papel)
+    if papel_final == Papel.FUNCIONARIO and usuario.funcionario_id is None:
+        raise HTTPException(
+            status_code=422,
+            detail="Para ser FUNCIONARIO, o acesso precisa estar ligado a um funcionário.",
+        )
+
+    if (
+        dados_novos.get("ativo") is True
+        and usuario.funcionario is not None
+        and not usuario.funcionario.ativo
+    ):
+        raise HTTPException(
+            status_code=422, detail="O funcionário deste acesso está inativo."
+        )
+
+    if "senha" in dados_novos:
+        usuario.senha_hash = gerar_hash(dados_novos.pop("senha"))
+
+    for campo, valor in dados_novos.items():
+        setattr(usuario, campo, valor)
+
+    session.commit()
+    session.refresh(usuario)
     return usuario
