@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.funcionario import Funcionario
+from app.models.usuario import Usuario
 from app.schemas.funcionario import FuncionarioCreate, FuncionarioUpdate
 
 
@@ -46,9 +47,21 @@ def atualizar(
     return funcionario
 
 
-def desativar(session: Session, funcionario_id: UUID) -> Funcionario:
+def desativar(session: Session, funcionario_id: UUID, admin: Usuario) -> Funcionario:
     funcionario = obter(session, funcionario_id)
+    if admin.funcionario_id == funcionario.id:
+        raise HTTPException(
+            status_code=422, detail="Você não pode desativar o seu próprio funcionário."
+        )
     funcionario.ativo = False
+
+    usuario = session.scalars(
+        select(Usuario).where(Usuario.funcionario_id == funcionario.id)
+    ).first()
+
+    if usuario is not None:
+        usuario.ativo = False
+
     session.commit()
     session.refresh(funcionario)
     return funcionario

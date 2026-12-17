@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from app.api.autenticacao import (
+    AdminLogado,
     UsuarioLogado,
     admin_logado,
     garantir_acesso_ao_funcionario,
@@ -67,7 +68,8 @@ def atualizar_funcionario(
     "/{funcionario_id}",
     response_model=FuncionarioRead,
     status_code=HTTPStatus.OK,
-    dependencies=[Depends(admin_logado)],
 )
-def desativar_funcionario(session: SessionDep, funcionario_id: UUID):
-    return funcionario_service.desativar(session, funcionario_id)
+def desativar_funcionario(
+    session: SessionDep, funcionario_id: UUID, admin: AdminLogado
+):
+    return funcionario_service.desativar(session, funcionario_id, admin)
