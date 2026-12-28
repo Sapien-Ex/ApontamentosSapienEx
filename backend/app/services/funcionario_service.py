@@ -65,3 +65,14 @@ def desativar(session: Session, funcionario_id: UUID, admin: Usuario) -> Funcion
     session.commit()
     session.refresh(funcionario)
     return funcionario
+
+
+def reativar(session: Session, funcionario_id: UUID) -> Funcionario:
+    # O acesso (usuario) continua desativado de propósito: ele pode ter sido desligado
+    # por outro motivo. Quem decide se a pessoa volta a entrar é o admin, em /usuarios.
+    funcionario = obter(session, funcionario_id)
+    funcionario.ativo = True
+
+    session.commit()
+    session.refresh(funcionario)
+    return funcionario

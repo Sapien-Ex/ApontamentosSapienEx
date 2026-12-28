@@ -61,6 +61,7 @@ def test_login_de_acesso_desativado_da_403(cliente, criar_usuario, ana):
         ("GET", f"/funcionarios/{uuid4()}"),
         ("PATCH", f"/funcionarios/{uuid4()}"),
         ("DELETE", f"/funcionarios/{uuid4()}"),
+        ("POST", f"/funcionarios/{uuid4()}/reativar"),
         ("GET", "/apontamentos/"),
         ("POST", "/apontamentos/"),
         ("GET", f"/apontamentos/{uuid4()}"),

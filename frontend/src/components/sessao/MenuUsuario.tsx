@@ -18,7 +18,8 @@ export function MenuUsuario() {
         </div>
         <div className="text-xs text-white/70">{ROTULO_PAPEL[usuario.papel]}</div>
       </div>
-      <BotaoCabecalhoAzul rotulo="Trocar senha" onClick={() => setTrocandoSenha(true)}>
+      {/* Com o nome escrito: quem entra com senha provisória precisa achar isto fácil. */}
+      <BotaoCabecalhoAzul rotulo="Trocar senha" comTexto onClick={() => setTrocandoSenha(true)}>
         <KeyRound className="size-4" aria-hidden />
       </BotaoCabecalhoAzul>
       <BotaoCabecalhoAzul rotulo="Sair" onClick={() => encerrarSessao()}>
@@ -30,16 +31,25 @@ export function MenuUsuario() {
   )
 }
 
-function BotaoCabecalhoAzul({ rotulo, onClick, children }: { rotulo: string; onClick: () => void; children: ReactNode }) {
+interface BotaoCabecalhoAzulProps {
+  rotulo: string
+  /** Mostra o rótulo ao lado do ícone. No celular fica só o ícone, por falta de espaço. */
+  comTexto?: boolean
+  onClick: () => void
+  children: ReactNode
+}
+
+function BotaoCabecalhoAzul({ rotulo, comTexto = false, onClick, children }: BotaoCabecalhoAzulProps) {
   return (
     <button
       type="button"
       aria-label={rotulo}
       title={rotulo}
       onClick={onClick}
-      className="grid size-8 place-items-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex h-8 min-w-8 items-center justify-center gap-2 rounded-full px-2 text-sm font-medium text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {children}
+      {comTexto && <span className="hidden sm:inline">{rotulo}</span>}
     </button>
   )
 }
