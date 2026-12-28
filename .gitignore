@@ -19,3 +19,5 @@ __pycache__/
 # Editor
 .vscode/
 
+# Backups do banco de produção (têm dados reais)
+deploy/backups/

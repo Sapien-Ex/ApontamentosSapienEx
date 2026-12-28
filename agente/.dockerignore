@@ -1,0 +1,7 @@
+# Segredos e arquivos locais nunca entram na imagem.
+.env*
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+tests
