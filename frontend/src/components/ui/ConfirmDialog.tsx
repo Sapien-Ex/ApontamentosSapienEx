@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   titulo: string
   mensagem: ReactNode
   textoConfirmar: string
+  variante?: 'perigo' | 'primario'
   carregando?: boolean
   onConfirmar: () => void
   onCancelar: () => void
@@ -17,6 +18,7 @@ export function ConfirmDialog({
   titulo,
   mensagem,
   textoConfirmar,
+  variante = 'perigo',
   carregando = false,
   onConfirmar,
   onCancelar,
@@ -28,7 +30,7 @@ export function ConfirmDialog({
         <Button variante="secundario" onClick={onCancelar} disabled={carregando}>
           Cancelar
         </Button>
-        <Button variante="perigo" onClick={onConfirmar} carregando={carregando}>
+        <Button variante={variante} onClick={onConfirmar} carregando={carregando}>
           {textoConfirmar}
         </Button>
       </RodapeModal>

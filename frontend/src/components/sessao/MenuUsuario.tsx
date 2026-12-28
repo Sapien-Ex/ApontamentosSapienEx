@@ -1,6 +1,7 @@
 import { KeyRound, LogOut } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { encerrarSessao } from '../../lib/sessao'
+import { ROTULO_PAPEL } from '../../types/api'
 import { TrocarSenhaModal } from './TrocarSenhaModal'
 import { useUsuario } from './usuarioContexto'
 
@@ -15,7 +16,7 @@ export function MenuUsuario() {
         <div className="max-w-48 truncate text-sm font-medium" title={usuario.email}>
           {usuario.funcionario_nome ?? usuario.email}
         </div>
-        <div className="text-xs text-white/70">{usuario.papel === 'ADMIN' ? 'Administrador' : 'Funcionário'}</div>
+        <div className="text-xs text-white/70">{ROTULO_PAPEL[usuario.papel]}</div>
       </div>
       <BotaoCabecalhoAzul rotulo="Trocar senha" onClick={() => setTrocandoSenha(true)}>
         <KeyRound className="size-4" aria-hidden />

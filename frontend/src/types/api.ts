@@ -10,9 +10,15 @@ export const ROTULO_NIVEL: Record<Nivel, string> = {
   SENIOR: 'Sênior',
 }
 
-export type Papel = 'ADMIN' | 'FUNCIONARIO'
+export const PAPEIS = ['FUNCIONARIO', 'ADMIN'] as const
+export type Papel = (typeof PAPEIS)[number]
 
-/** Quem está logado (GET /auth/eu). */
+export const ROTULO_PAPEL: Record<Papel, string> = {
+  FUNCIONARIO: 'Funcionário',
+  ADMIN: 'Administrador',
+}
+
+/** Um acesso ao sistema: quem está logado (GET /auth/eu) ou um item de GET /usuarios/. */
 export interface Usuario {
   id: string
   email: string
@@ -23,6 +29,15 @@ export interface Usuario {
   funcionario_nome: string | null
   created_at: string
 }
+
+export interface UsuarioCreate {
+  email: string
+  senha: string
+  papel: Papel
+  funcionario_id: string | null
+}
+
+export type UsuarioUpdate = Partial<Pick<Usuario, 'papel' | 'ativo'> & { senha: string }>
 
 export interface TrocaDeSenha {
   senha_atual: string

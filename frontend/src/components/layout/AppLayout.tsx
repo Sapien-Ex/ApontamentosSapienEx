@@ -1,4 +1,4 @@
-import { Clock3, ClipboardList, Sparkles, Users } from 'lucide-react'
+import { Clock3, ClipboardList, KeyRound, Sparkles, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { ChatAgenteProvider } from '../agente/ChatAgenteProvider'
@@ -45,11 +45,18 @@ export function AppLayout() {
 
         <div className="flex flex-1 flex-col md:flex-row">
           <nav aria-label="Menu principal" className="border-b border-slate-200 bg-white md:w-56 md:shrink-0 md:border-r md:border-b-0">
-            <ul className="flex gap-1 p-2 md:flex-col md:p-3">
+            <ul className="flex gap-1 overflow-x-auto p-2 md:flex-col md:p-3">
               {ehAdmin && (
                 <li>
                   <ItemMenu to="/funcionarios" icone={<Users className="size-4" aria-hidden />}>
                     Funcionários
+                  </ItemMenu>
+                </li>
+              )}
+              {ehAdmin && (
+                <li>
+                  <ItemMenu to="/usuarios" icone={<KeyRound className="size-4" aria-hidden />}>
+                    Usuários
                   </ItemMenu>
                 </li>
               )}

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import type { Funcionario, FuncionarioCreate, FuncionarioUpdate } from '../types/api'
+import { chaveUsuarios } from './usuarios'
 
 export const chaveFuncionarios = ['funcionarios'] as const
 
@@ -15,6 +16,16 @@ export function useFuncionarios() {
   })
 }
 
+// A lista de usuários mostra o nome do funcionário e muda quando ele é desativado.
+function useInvalidarFuncionariosEUsuarios() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: chaveFuncionarios }),
+      queryClient.invalidateQueries({ queryKey: chaveUsuarios }),
+    ])
+}
+
 export function useCriarFuncionario() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -25,19 +36,19 @@ export function useCriarFuncionario() {
 }
 
 export function useAtualizarFuncionario() {
-  const queryClient = useQueryClient()
+  const invalidar = useInvalidarFuncionariosEUsuarios()
   return useMutation({
     mutationFn: async ({ id, dados }: { id: string; dados: FuncionarioUpdate }) =>
       (await api.patch<Funcionario>(`/funcionarios/${id}`, dados)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chaveFuncionarios }),
+    onSuccess: invalidar,
   })
 }
 
-/** DELETE no backend só desativa (ativo = false); o registro continua existindo. */
+/** DELETE no backend só desativa (ativo = false) o funcionário e o acesso dele; os registros continuam existindo. */
 export function useDesativarFuncionario() {
-  const queryClient = useQueryClient()
+  const invalidar = useInvalidarFuncionariosEUsuarios()
   return useMutation({
     mutationFn: async (id: string) => (await api.delete<Funcionario>(`/funcionarios/${id}`)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chaveFuncionarios }),
+    onSuccess: invalidar,
   })
 }

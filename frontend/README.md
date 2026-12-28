@@ -33,7 +33,7 @@ src/
   services/     chamadas à API e hooks do TanStack Query
   types/        contrato da API
   components/   layout e componentes de interface
-  pages/        login/, funcionarios/, apontamentos/ e assistente/
+  pages/        login/, funcionarios/, usuarios/, apontamentos/ e assistente/
 ```
 
 ## Login e permissões
@@ -41,8 +41,8 @@ src/
 - **Sessão**: o token fica no `sessionStorage` (`lib/sessao.ts`). Sobrevive ao F5 e some ao fechar a aba; cada aba tem o próprio login.
 - **Token nas chamadas**: `usarSessao` (`lib/api.ts`) manda o token para a API e para o agente. Se um deles responder 401, a sessão termina e a tela de login aparece.
 - **Trocar de pessoa** apaga os dados em memória e a conversa do assistente.
-- **Papéis**: o FUNCIONARIO não vê a página de funcionários nem o filtro por pessoa. Isso só organiza a tela: quem protege os dados é o backend.
-- **Criar acessos**: ainda não há tela. O administrador usa `POST /usuarios/` no Swagger da API.
+- **Papéis**: o FUNCIONARIO não vê as páginas de funcionários e de usuários nem o filtro por pessoa. Isso só organiza a tela: quem protege os dados é o backend.
+- **Usuários** (`/usuarios`, só ADMIN): cria acesso, muda o papel, desativa, reativa e redefine senha. A senha provisória aparece uma vez só, para o administrador entregar à pessoa.
 
 ## Regras importantes
 

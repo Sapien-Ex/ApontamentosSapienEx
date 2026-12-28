@@ -5,29 +5,17 @@ import { CabecalhoPagina } from '../../components/layout/CabecalhoPagina'
 import { BotaoIcone, Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { EstadoCarregando, EstadoErro, EstadoVazio } from '../../components/ui/Estados'
+import { SeletorStatus, StatusBadge } from '../../components/ui/Status'
 import { mensagemDeErro } from '../../lib/erros'
+import { passaNoFiltro, type FiltroStatus } from '../../lib/status'
 import { useDesativarFuncionario, useFuncionarios } from '../../services/funcionarios'
 import { ROTULO_NIVEL, type Funcionario } from '../../types/api'
 import { FuncionarioModal } from './FuncionarioModal'
-
-type FiltroStatus = 'ativos' | 'inativos' | 'todos'
-
-const OPCOES_FILTRO: { valor: FiltroStatus; rotulo: string }[] = [
-  { valor: 'ativos', rotulo: 'Ativos' },
-  { valor: 'inativos', rotulo: 'Inativos' },
-  { valor: 'todos', rotulo: 'Todos' },
-]
 
 const MENSAGEM_VAZIO: Record<FiltroStatus, string> = {
   ativos: 'Nenhum funcionário ativo.',
   inativos: 'Nenhum funcionário inativo.',
   todos: 'Nenhum funcionário cadastrado.',
-}
-
-function passaNoFiltro(funcionario: Funcionario, filtro: FiltroStatus) {
-  if (filtro === 'ativos') return funcionario.ativo
-  if (filtro === 'inativos') return !funcionario.ativo
-  return true
 }
 
 export function FuncionariosPage() {
@@ -39,8 +27,10 @@ export function FuncionariosPage() {
   const [emEdicao, setEmEdicao] = useState<Funcionario | null>(null)
   const [paraDesativar, setParaDesativar] = useState<Funcionario | null>(null)
 
-  const todos = useMemo(() => funcionarios.data ?? [], [funcionarios.data])
-  const lista = useMemo(() => todos.filter((f) => passaNoFiltro(f, filtro)), [todos, filtro])
+  const lista = useMemo(
+    () => (funcionarios.data ?? []).filter((f) => passaNoFiltro(f, filtro)),
+    [funcionarios.data, filtro],
+  )
 
   function abrirNovo() {
     setEmEdicao(null)
@@ -146,29 +136,7 @@ export function FuncionariosPage() {
         }
       />
 
-      <div role="group" aria-label="Filtrar por status" className="mb-4 inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs">
-        {OPCOES_FILTRO.map((opcao) => {
-          const selecionado = filtro === opcao.valor
-          const quantidade = todos.filter((f) => passaNoFiltro(f, opcao.valor)).length
-          return (
-            <button
-              key={opcao.valor}
-              type="button"
-              aria-pressed={selecionado}
-              onClick={() => setFiltro(opcao.valor)}
-              className={
-                'rounded-md px-3 py-1.5 text-sm font-medium transition ' +
-                (selecionado ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100')
-              }
-            >
-              {opcao.rotulo}
-              {funcionarios.isSuccess && (
-                <span className={'ml-1.5 text-xs ' + (selecionado ? 'text-white/80' : 'text-slate-400')}>{quantidade}</span>
-              )}
-            </button>
-          )
-        })}
-      </div>
+      <SeletorStatus filtro={filtro} onMudar={setFiltro} itens={funcionarios.data} />
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{conteudo()}</section>
 
@@ -183,8 +151,8 @@ export function FuncionariosPage() {
               Desativar <strong className="text-slate-800">{paraDesativar?.nome}</strong>?
             </p>
             <p className="mt-2">
-              Não será possível lançar novos apontamentos para essa pessoa. Os apontamentos já registrados continuam
-              salvos. Por enquanto, não há como reativar pela tela.
+              Não será possível lançar novos apontamentos para essa pessoa, e o acesso dela ao sistema também é
+              desativado. Os apontamentos já registrados continuam salvos. Por enquanto, não há como reativar pela tela.
             </p>
           </>
         }
@@ -194,19 +162,5 @@ export function FuncionariosPage() {
         onCancelar={() => setParaDesativar(null)}
       />
     </>
-  )
-}
-
-function StatusBadge({ ativo }: { ativo: boolean }) {
-  return ativo ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/20">
-      <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
-      Ativo
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-500/20">
-      <span className="size-1.5 rounded-full bg-slate-400" aria-hidden />
-      Inativo
-    </span>
   )
 }
