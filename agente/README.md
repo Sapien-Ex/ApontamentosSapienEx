@@ -13,7 +13,7 @@ Roda de dois jeitos: chat no terminal (`main.py`) ou servidor HTTP para o fronte
 | `schemas.py` | O "cardápio" de tools que o modelo enxerga: nome, descrição e argumentos de cada uma |
 | `handlers.py` | Recebe o pedido do modelo, escolhe o handler pelo nome (`HANDLERS`), converte os argumentos e devolve o resultado ou um erro com dica |
 | `consultas.py` | A regra de negócio: busca na API e faz as contas (somas em Decimal, ranking, dias sem apontamento) |
-| `api_sapientrack.py` | Cliente HTTP da API do SapienTrack (só GET) |
+| `api_sapientrack.py` | Cliente HTTP da API do SapienTrack: só GET, mais o login do terminal |
 | `main.py` | Chat no terminal |
 | `servidor.py` | Servidor HTTP (porta 8001): `POST /perguntar` e `GET /health` |
 | `erros.py` | Traduz os erros da OpenAI para português |
@@ -29,6 +29,17 @@ tools       →  handlers.py   (adapta o pedido do modelo: converte argumentos, 
 consultas   →  consultas.py  (regra de negócio, sem saber de OpenAI nem de JSON)
 dados       →  api_sapientrack.py  →  API do SapienTrack
 ```
+
+## Login e permissões
+
+O agente só responde a quem está logado no SapienTrack:
+
+1. O frontend manda o token do usuário em `Authorization: Bearer <token>`. No terminal, o chat pede e-mail e senha.
+2. O servidor confere o token em `GET /auth/eu` **antes** de chamar a OpenAI: sem login válido, responde 401 e não há gasto.
+3. Cada pergunta usa uma cópia do cliente da API com o próprio token (`com_token`), e assim o token de uma pessoa nunca é usado na pergunta de outra.
+4. Quem aplica as permissões é o backend: o FUNCIONARIO só recebe os próprios dados, mesmo que pergunte por um colega. O modelo é avisado de quem pergunta só para responder melhor.
+
+Se a sessão vencer no meio de uma pergunta, o servidor também responde 401, e o terminal pede o login de novo.
 
 ## O caminho de uma pergunta
 
@@ -70,7 +81,7 @@ A diferença: aqui tudo é síncrono. O voice-agent é async porque o LiveKit e 
 
 ## Como rodar (PowerShell)
 
-Pré-requisitos: banco e backend rodando, e uma chave da OpenAI com créditos.
+Pré-requisitos: banco e backend rodando, um acesso no SapienTrack (veja `criar_admin` no [README do backend](../backend/README.md)) e uma chave da OpenAI com créditos.
 
 ```powershell
 # Terminal 1, pasta: sapientrack2 (raiz)
@@ -106,8 +117,10 @@ uv run pytest -v
 |---|---|
 | `test_loop.py` | O loop com uma OpenAI falsa: resposta direta, `call_id`, várias tools na mesma volta, limite de voltas, `tool_log` |
 | `test_handlers.py` | As 4 tools e o formato dos erros, com uma API falsa |
-| `test_servidor.py` | O contrato HTTP usado pelo frontend, CORS e erro da OpenAI virando 502 |
-| `test_api_sapientrack.py` | O cliente HTTP, com um transporte falso do httpx |
+| `test_servidor.py` | O contrato HTTP usado pelo frontend, CORS, login (401) e erro da OpenAI virando 502 |
+| `test_api_sapientrack.py` | O cliente HTTP, com um transporte falso do httpx, e o token de cada pessoa |
+| `test_prompt.py` | O trecho das instruções que diz quem está perguntando |
+| `test_main.py` | O login no terminal e a sessão vencida |
 
 ## Atenção (LGPD)
 

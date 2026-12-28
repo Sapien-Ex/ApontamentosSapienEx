@@ -1,6 +1,8 @@
 """Servidor HTTP do agente: o frontend manda a pergunta e recebe a resposta.
 
 A chave da OpenAI fica só aqui, nunca no navegador.
+Só responde a quem está logado: o frontend manda o token do SapienTrack, e o agente o
+repassa à API. Quem decide o que cada pessoa pode ver é a API, não o agente.
 Rode na pasta agente com: uv run uvicorn servidor:app --host 127.0.0.1 --port 8001 --reload
 """
 
@@ -12,10 +14,11 @@ from typing import Annotated, Literal
 import openai
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openai import OpenAI
 from pydantic import BaseModel, Field
 
-from api_sapientrack import ApiSapienTrack
+from api_sapientrack import ApiSapienTrack, ErroApi, ErroSessao
 from config import carregar_configuracao, origens_cors
 from consultas import FUSO
 from erros import explicar_erro_openai
@@ -81,6 +84,24 @@ def obter_agente() -> Agente:
 
 AgenteDep = Annotated[Agente, Depends(obter_agente)]
 
+# Lê o cabeçalho "Authorization: Bearer <token>".
+# auto_error=False: sem token devolve None, para a mensagem de 401 sair em português.
+esquema_bearer = HTTPBearer(auto_error=False)
+
+
+def _erro_401(mensagem: str) -> HTTPException:
+    # O frontend trata 401 como "volte para o login".
+    return HTTPException(status_code=401, detail=mensagem, headers={"WWW-Authenticate": "Bearer"})
+
+
+def obter_token(credenciais: Annotated[HTTPAuthorizationCredentials | None, Depends(esquema_bearer)]) -> str:
+    if credenciais is None:
+        raise _erro_401("Faça login para continuar.")
+    return credenciais.credentials
+
+
+TokenDep = Annotated[str, Depends(obter_token)]
+
 
 # ---------------------------------------------------------------------------
 # Rotas
@@ -93,7 +114,18 @@ def health():
 
 
 @app.post("/perguntar", response_model=RespostaPergunta)
-def perguntar(pedido: PedidoPergunta, agente: AgenteDep) -> RespostaPergunta:
+def perguntar(pedido: PedidoPergunta, token: TokenDep, agente: AgenteDep) -> RespostaPergunta:
+    # Uma cópia por pergunta, com o token de quem perguntou.
+    api = agente.api.com_token(token)
+
+    # Confere o login ANTES de chamar a OpenAI: sem login válido, não há gasto.
+    try:
+        usuario = api.usuario_logado()
+    except ErroSessao as erro:
+        raise _erro_401(str(erro))
+    except ErroApi as erro:
+        raise HTTPException(status_code=502, detail=str(erro))
+
     # Remonta a conversa: histórico enviado pelo navegador + pergunta nova.
     # As instruções não entram aqui: o loop manda no parâmetro instructions.
     historico: list = [{"role": m.papel, "content": m.conteudo} for m in pedido.historico]
@@ -104,10 +136,14 @@ def perguntar(pedido: PedidoPergunta, agente: AgenteDep) -> RespostaPergunta:
 
     try:
         texto = responder(
-            agente.cliente, agente.modelo, agente.api, historico,
+            agente.cliente, agente.modelo, api, historico,
             hoje=datetime.now(FUSO).date(),  # o dia de Brasília, mesmo com o servidor em UTC
             tool_log=tool_log,
+            usuario=usuario,
         )
+    except ErroSessao as erro:
+        # O token venceu, ou o acesso foi desativado, no meio da pergunta.
+        raise _erro_401(str(erro))
     except openai.OpenAIError as erro:
         # 502: o problema foi no serviço de fora (OpenAI), não no pedido do usuário.
         raise HTTPException(status_code=502, detail=f"Erro no modelo: {explicar_erro_openai(erro)}")
