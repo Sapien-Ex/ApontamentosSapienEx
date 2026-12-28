@@ -6,6 +6,7 @@ import { useUsuario } from './components/sessao/usuarioContexto'
 import { ApontamentosPage } from './pages/apontamentos/ApontamentosPage'
 import { AssistentePage } from './pages/assistente/AssistentePage'
 import { FuncionariosPage } from './pages/funcionarios/FuncionariosPage'
+import { UsuariosPage } from './pages/usuarios/UsuariosPage'
 
 function Rotas() {
   const ehAdmin = useUsuario().papel === 'ADMIN'
@@ -15,6 +16,7 @@ function Rotas() {
         <Route index element={<Navigate to="/apontamentos" replace />} />
         {/* Sem a rota, o endereço cai no "*" e vai para os apontamentos. */}
         {ehAdmin && <Route path="funcionarios" element={<FuncionariosPage />} />}
+        {ehAdmin && <Route path="usuarios" element={<UsuariosPage />} />}
         <Route path="apontamentos" element={<ApontamentosPage />} />
         <Route path="assistente" element={<AssistentePage />} />
         <Route path="*" element={<Navigate to="/apontamentos" replace />} />

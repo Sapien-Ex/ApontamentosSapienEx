@@ -21,6 +21,9 @@ const ROTULO_CAMPO: Record<string, string> = {
   hora_saida: 'Saída',
   nome: 'Nome',
   nivel: 'Nível',
+  email: 'E-mail',
+  senha: 'Senha',
+  papel: 'Papel',
   username: 'E-mail',
   password: 'Senha',
   senha_atual: 'Senha atual',
@@ -54,6 +57,8 @@ function traduzirErroPydantic(erro: ErroPydantic): string {
     return msg.slice(PREFIXO_VALUE_ERROR.length)
   }
   const campo = erro.loc?.at(-1)
+  // O validador de e-mail do Pydantic explica o problema em inglês.
+  if (campo === 'email' && erro.type === 'value_error') return 'E-mail inválido.'
   const rotulo = typeof campo === 'string' ? ROTULO_CAMPO[campo] : undefined
   const texto = (erro.type && MENSAGEM_POR_TIPO[erro.type]) || msg || 'valor inválido'
   return rotulo ? `${rotulo}: ${texto}.` : texto

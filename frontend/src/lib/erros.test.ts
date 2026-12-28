@@ -28,6 +28,13 @@ describe('mensagemDeErro', () => {
     expect(mensagemDeErro(erro)).toBe('A saída deve ser depois da entrada.')
   })
 
+  it('e-mail recusado pelo Pydantic fica em português', () => {
+    const erro = erroHttp(422, {
+      detail: [{ type: 'value_error', loc: ['body', 'email'], msg: 'value is not a valid email address: ...' }],
+    })
+    expect(mensagemDeErro(erro)).toBe('E-mail inválido.')
+  })
+
   it('erros de campo do Pydantic ficam em português', () => {
     const erro = erroHttp(422, {
       detail: [
