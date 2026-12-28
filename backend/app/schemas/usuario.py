@@ -44,6 +44,22 @@ class UsuarioUpdate(BaseModel):
         return valor
 
 
+class TrocaDeSenha(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Sem min_length: a senha atual só é comparada com a guardada.
+    # O max_length evita mandar um texto enorme para o Argon2 calcular.
+    senha_atual: str = Field(max_length=128)
+    senha_nova: str = Field(min_length=8, max_length=128)
+
+    # Só compara dois campos do próprio pedido, então fica no schema (sem banco).
+    @model_validator(mode="after")
+    def nova_diferente_da_atual(self) -> Self:
+        if self.senha_nova == self.senha_atual:
+            raise ValueError("A nova senha precisa ser diferente da atual.")
+        return self
+
+
 class UsuarioRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

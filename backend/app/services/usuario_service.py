@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.seguranca import gerar_hash, senha_confere
 from app.models.funcionario import Funcionario
 from app.models.usuario import Papel, Usuario
-from app.schemas.usuario import UsuarioCreate, UsuarioUpdate
+from app.schemas.usuario import TrocaDeSenha, UsuarioCreate, UsuarioUpdate
 
 
 def normalizar_email(email: str) -> str:
@@ -142,3 +142,13 @@ def atualizar(
     session.commit()
     session.refresh(usuario)
     return usuario
+
+
+def trocar_senha(session: Session, usuario: Usuario, dados: TrocaDeSenha) -> None:
+    # 422 e não 401: o login continua válido, só a senha digitada está errada.
+    # (No frontend, 401 vai significar "sessão caiu, volte para o login".)
+    if not senha_confere(dados.senha_atual, usuario.senha_hash):
+        raise HTTPException(status_code=422, detail="A senha atual está incorreta.")
+
+    usuario.senha_hash = gerar_hash(dados.senha_nova)
+    session.commit()
