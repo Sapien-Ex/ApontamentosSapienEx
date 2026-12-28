@@ -1,0 +1,117 @@
+# Produção. O de desenvolvimento é o docker-compose.yml da raiz, só com o banco.
+# Nome diferente do de desenvolvimento, para nunca usarem o mesmo volume do banco.
+name: sapientrack-producao
+
+x-comum: &comum
+  restart: unless-stopped
+  # Sem limite, os logs crescem até encher o disco do servidor.
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  # Única porta aberta para fora. Banco, API e agente só são vistos daqui de dentro.
+  site:
+    <<: *comum
+    build: ../frontend
+    environment:
+      ENDERECO: ${ENDERECO:?preencha no deploy/.env}
+    ports:
+      - "${PORTA_HTTP:-80}:80"
+      - "${PORTA_HTTPS:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    <<: *comum
+    build: ../backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://sapientrack:${POSTGRES_PASSWORD:?preencha no deploy/.env}@db:5432/sapientrack
+      JWT_SECRET: ${JWT_SECRET:?preencha no deploy/.env}
+      JWT_EXPIRACAO_MINUTOS: ${JWT_EXPIRACAO_MINUTOS:-480}
+      # Site e API no mesmo endereço: nenhuma outra origem precisa de permissão.
+      CORS_ORIGINS: "[]"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 1s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  agente:
+    <<: *comum
+    build: ../agente
+    environment:
+      # Vazia: o sistema funciona, e o assistente responde que a chave não foi definida.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini}
+      SAPIENTRACK_API_URL: http://backend:8000
+      AGENTE_CORS_ORIGINS: https://${ENDERECO}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  db:
+    <<: *comum
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sapientrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: sapientrack
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      # -h: durante a primeira subida o Postgres só atende pelo socket, e ainda não está pronto.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sapientrack -d sapientrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+      start_interval: 1s
+
+  # Uma cópia ao subir e outra a cada 24 horas, em deploy/backups.
+  # Um arquivo por dia do mês: o do dia 5 é substituído no dia 5 do mês seguinte.
+  backup:
+    <<: *comum
+    image: postgres:17
+    environment:
+      PGHOST: db
+      PGUSER: sapientrack
+      PGDATABASE: sapientrack
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Grava com outro nome e só renomeia se der certo: uma cópia que falhou no meio
+    # nunca fica no lugar de uma boa. ($$ é um $ normal: o Compose usa $ para si.)
+    command:
+      - bash
+      - -c
+      - |
+        umask 077
+        while true; do
+          arquivo="/backups/sapientrack-dia-$$(date +%d).dump"
+          if pg_dump --format=custom --file=/backups/em-andamento.parcial \
+            && mv /backups/em-andamento.parcial "$$arquivo"; then
+            echo "Backup salvo: $$arquivo"
+          else
+            echo "ERRO: o backup falhou" >&2
+          fi
+          sleep 86400
+        done
+
+volumes:
+  banco:
+  certificados:

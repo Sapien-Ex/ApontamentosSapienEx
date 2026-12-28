@@ -1,0 +1,4 @@
+# Segredos e arquivos locais nunca entram na imagem.
+.env*
+node_modules
+dist

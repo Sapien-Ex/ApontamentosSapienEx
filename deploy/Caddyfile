@@ -1,0 +1,42 @@
+# Porta de entrada do sistema: HTTPS, site, API e agente no mesmo endereço.
+# Com um domínio em ENDERECO, o Caddy consegue e renova o certificado sozinho.
+{$ENDERECO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		# O navegador só executa scripts do próprio site: protege o token de quem está logado.
+		# Estilos inline são usados pelas animações e pelos avisos da tela.
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# handle_path tira o prefixo: /api/auth/login chega à API como /auth/login.
+	handle_path /api/* {
+		# A documentação interativa (Swagger) mostra todas as rotas: fica só em desenvolvimento.
+		@docs path /docs* /redoc* /openapi.json
+		respond @docs 404
+		reverse_proxy backend:8000
+	}
+
+	handle_path /agente/* {
+		@docs path /docs* /redoc* /openapi.json
+		respond @docs 404
+		reverse_proxy agente:8001
+	}
+
+	handle {
+		root * /srv
+		# O nome destes arquivos muda a cada build, então podem ficar guardados no navegador.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pagina not path /assets/*
+		header @pagina Cache-Control no-cache
+		# /apontamentos, /usuarios etc. são páginas do React: todas abrem o index.html.
+		try_files {path} /index.html
+		file_server
+	}
+}
