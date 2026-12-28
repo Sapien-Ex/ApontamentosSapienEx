@@ -1,4 +1,4 @@
-import { Pencil, Plus, UserX } from 'lucide-react'
+import { Pencil, Plus, UserCheck, UserX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { CabecalhoPagina } from '../../components/layout/CabecalhoPagina'
@@ -8,7 +8,7 @@ import { EstadoCarregando, EstadoErro, EstadoVazio } from '../../components/ui/E
 import { SeletorStatus, StatusBadge } from '../../components/ui/Status'
 import { mensagemDeErro } from '../../lib/erros'
 import { passaNoFiltro, type FiltroStatus } from '../../lib/status'
-import { useDesativarFuncionario, useFuncionarios } from '../../services/funcionarios'
+import { useDesativarFuncionario, useFuncionarios, useReativarFuncionario } from '../../services/funcionarios'
 import { ROTULO_NIVEL, type Funcionario } from '../../types/api'
 import { FuncionarioModal } from './FuncionarioModal'
 
@@ -21,11 +21,13 @@ const MENSAGEM_VAZIO: Record<FiltroStatus, string> = {
 export function FuncionariosPage() {
   const funcionarios = useFuncionarios()
   const desativar = useDesativarFuncionario()
+  const reativar = useReativarFuncionario()
 
   const [filtro, setFiltro] = useState<FiltroStatus>('ativos')
   const [modalAberto, setModalAberto] = useState(false)
   const [emEdicao, setEmEdicao] = useState<Funcionario | null>(null)
   const [paraDesativar, setParaDesativar] = useState<Funcionario | null>(null)
+  const [paraReativar, setParaReativar] = useState<Funcionario | null>(null)
 
   const lista = useMemo(
     () => (funcionarios.data ?? []).filter((f) => passaNoFiltro(f, filtro)),
@@ -48,6 +50,17 @@ export function FuncionariosPage() {
       await desativar.mutateAsync(paraDesativar.id)
       toast.success(`Funcionário desativado: ${paraDesativar.nome}.`)
       setParaDesativar(null)
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro))
+    }
+  }
+
+  async function confirmarReativacao() {
+    if (!paraReativar) return
+    try {
+      await reativar.mutateAsync(paraReativar.id)
+      toast.success(`Funcionário reativado: ${paraReativar.nome}.`)
+      setParaReativar(null)
     } catch (erro) {
       toast.error(mensagemDeErro(erro))
     }
@@ -102,12 +115,18 @@ export function FuncionariosPage() {
                       icone={<Pencil className="size-4" aria-hidden />}
                       onClick={() => abrirEdicao(funcionario)}
                     />
-                    {funcionario.ativo && (
+                    {funcionario.ativo ? (
                       <BotaoIcone
                         rotulo={`Desativar ${funcionario.nome}`}
                         perigo
                         icone={<UserX className="size-4" aria-hidden />}
                         onClick={() => setParaDesativar(funcionario)}
+                      />
+                    ) : (
+                      <BotaoIcone
+                        rotulo={`Reativar ${funcionario.nome}`}
+                        icone={<UserCheck className="size-4" aria-hidden />}
+                        onClick={() => setParaReativar(funcionario)}
                       />
                     )}
                   </div>
@@ -152,7 +171,7 @@ export function FuncionariosPage() {
             </p>
             <p className="mt-2">
               Não será possível lançar novos apontamentos para essa pessoa, e o acesso dela ao sistema também é
-              desativado. Os apontamentos já registrados continuam salvos. Por enquanto, não há como reativar pela tela.
+              desativado. Os apontamentos já registrados continuam salvos. Dá para reativar depois, no filtro Inativos.
             </p>
           </>
         }
@@ -160,6 +179,27 @@ export function FuncionariosPage() {
         carregando={desativar.isPending}
         onConfirmar={confirmarDesativacao}
         onCancelar={() => setParaDesativar(null)}
+      />
+
+      <ConfirmDialog
+        aberto={paraReativar !== null}
+        titulo="Reativar funcionário"
+        mensagem={
+          <>
+            <p>
+              Reativar <strong className="text-slate-800">{paraReativar?.nome}</strong>?
+            </p>
+            <p className="mt-2">
+              A pessoa volta a poder ter horas lançadas. Se ela tinha acesso ao sistema, reative-o também na tela
+              Usuários.
+            </p>
+          </>
+        }
+        textoConfirmar="Reativar"
+        variante="primario"
+        carregando={reativar.isPending}
+        onConfirmar={confirmarReativacao}
+        onCancelar={() => setParaReativar(null)}
       />
     </>
   )

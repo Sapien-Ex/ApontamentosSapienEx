@@ -44,6 +44,15 @@ export function useAtualizarFuncionario() {
   })
 }
 
+/** Só o funcionário volta; o acesso dele é reativado à parte, na tela Usuários. */
+export function useReativarFuncionario() {
+  const invalidar = useInvalidarFuncionariosEUsuarios()
+  return useMutation({
+    mutationFn: async (id: string) => (await api.post<Funcionario>(`/funcionarios/${id}/reativar`)).data,
+    onSuccess: invalidar,
+  })
+}
+
 /** DELETE no backend só desativa (ativo = false) o funcionário e o acesso dele; os registros continuam existindo. */
 export function useDesativarFuncionario() {
   const invalidar = useInvalidarFuncionariosEUsuarios()
