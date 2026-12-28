@@ -10,6 +10,25 @@ export const ROTULO_NIVEL: Record<Nivel, string> = {
   SENIOR: 'Sênior',
 }
 
+export type Papel = 'ADMIN' | 'FUNCIONARIO'
+
+/** Quem está logado (GET /auth/eu). */
+export interface Usuario {
+  id: string
+  email: string
+  papel: Papel
+  ativo: boolean
+  /** null: administrador sem cadastro de funcionário. */
+  funcionario_id: string | null
+  funcionario_nome: string | null
+  created_at: string
+}
+
+export interface TrocaDeSenha {
+  senha_atual: string
+  senha_nova: string
+}
+
 export interface Funcionario {
   id: string
   nome: string

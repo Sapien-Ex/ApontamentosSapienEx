@@ -31,7 +31,7 @@ export function WidgetAgente() {
   if (naPaginaAssistente) return null
 
   return (
-    <div className="ml-auto">
+    <div>
       <button
         type="button"
         onClick={() => setAberto((a) => !a)}

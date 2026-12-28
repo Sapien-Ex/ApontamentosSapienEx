@@ -21,6 +21,10 @@ const ROTULO_CAMPO: Record<string, string> = {
   hora_saida: 'Saída',
   nome: 'Nome',
   nivel: 'Nível',
+  username: 'E-mail',
+  password: 'Senha',
+  senha_atual: 'Senha atual',
+  senha_nova: 'Nova senha',
 }
 
 const MENSAGEM_POR_TIPO: Record<string, string> = {

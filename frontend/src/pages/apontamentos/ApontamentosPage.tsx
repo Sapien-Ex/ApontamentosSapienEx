@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { CabecalhoPagina } from '../../components/layout/CabecalhoPagina'
+import { useUsuario } from '../../components/sessao/usuarioContexto'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { EstadoCarregando, EstadoErro, EstadoVazio } from '../../components/ui/Estados'
@@ -16,6 +17,8 @@ import { FiltrosApontamentos, type FiltroTela } from './FiltrosApontamentos'
 import { TabelaApontamentos, type Totais } from './TabelaApontamentos'
 
 export function ApontamentosPage() {
+  const usuario = useUsuario()
+  const ehAdmin = usuario.papel === 'ADMIN'
   const [filtro, setFiltro] = useState<FiltroTela>(() => ({ funcionarioId: '', ...periodoAtual() }))
   // Datas ISO comparam certo como texto.
   const intervaloInvalido = filtro.inicio !== '' && filtro.fim !== '' && filtro.inicio > filtro.fim
@@ -54,7 +57,9 @@ export function ApontamentosPage() {
 
   const haFuncionarioAtivo = listaFuncionarios.some((f) => f.ativo)
   const funcionarioDoFiltro = listaFuncionarios.find((f) => f.id === filtro.funcionarioId)
-  const funcionarioPadrao = funcionarioDoFiltro?.ativo ? funcionarioDoFiltro.id : undefined
+  // O FUNCIONARIO só lança para si mesmo; o ADMIN começa com o funcionário do filtro.
+  const doFiltro = funcionarioDoFiltro?.ativo ? funcionarioDoFiltro.id : undefined
+  const funcionarioPadrao = ehAdmin ? doFiltro : (usuario.funcionario_id ?? undefined)
 
   function abrirNovo() {
     setEmEdicao(null)
@@ -134,7 +139,7 @@ export function ApontamentosPage() {
         linhas={linhas}
         nomeDe={nomeDe}
         totais={totais}
-        rotuloTotal={filtro.funcionarioId ? 'Total do período' : 'Total do período (todos)'}
+        rotuloTotal={filtro.funcionarioId || !ehAdmin ? 'Total do período' : 'Total do período (todos)'}
         descricaoPeriodo={descreverPeriodo(filtro.inicio, filtro.fim)}
         atualizando={apontamentos.isPlaceholderData}
         onEditar={abrirEdicao}
@@ -151,6 +156,7 @@ export function ApontamentosPage() {
         filtro={filtro}
         onChange={setFiltro}
         funcionarios={listaFuncionarios}
+        mostrarFuncionario={ehAdmin}
         intervaloInvalido={intervaloInvalido}
       />
 
