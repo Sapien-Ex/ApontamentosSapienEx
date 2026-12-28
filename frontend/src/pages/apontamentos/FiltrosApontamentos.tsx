@@ -22,6 +22,8 @@ interface FiltrosApontamentosProps {
   filtro: FiltroTela
   onChange: (filtro: FiltroTela) => void
   funcionarios: Funcionario[]
+  /** false para quem só vê os próprios apontamentos. */
+  mostrarFuncionario: boolean
   intervaloInvalido: boolean
 }
 
@@ -32,29 +34,37 @@ const ATALHOS: { rotulo: string; calcular: (hoje: Date) => Periodo; comRotulo?: 
   { rotulo: 'Período atual', calcular: periodoAtual, comRotulo: true },
 ]
 
-export function FiltrosApontamentos({ filtro, onChange, funcionarios, intervaloInvalido }: FiltrosApontamentosProps) {
+export function FiltrosApontamentos({
+  filtro,
+  onChange,
+  funcionarios,
+  mostrarFuncionario,
+  intervaloInvalido,
+}: FiltrosApontamentosProps) {
   // Data de referência para destacar o atalho ativo; o clique recalcula com a data do momento.
   const [hoje] = useState(() => new Date())
 
   return (
     <section aria-label="Filtros" className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-end gap-4">
-        <Campo rotulo="Funcionário" htmlFor="filtro-funcionario" className="w-full sm:w-64">
-          <select
-            id="filtro-funcionario"
-            value={filtro.funcionarioId}
-            onChange={(e) => onChange({ ...filtro, funcionarioId: e.target.value })}
-            className={classeCampo}
-          >
-            <option value="">Todos</option>
-            {funcionarios.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.nome}
-                {f.ativo ? '' : ' (inativo)'}
-              </option>
-            ))}
-          </select>
-        </Campo>
+        {mostrarFuncionario && (
+          <Campo rotulo="Funcionário" htmlFor="filtro-funcionario" className="w-full sm:w-64">
+            <select
+              id="filtro-funcionario"
+              value={filtro.funcionarioId}
+              onChange={(e) => onChange({ ...filtro, funcionarioId: e.target.value })}
+              className={classeCampo}
+            >
+              <option value="">Todos</option>
+              {funcionarios.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.nome}
+                  {f.ativo ? '' : ' (inativo)'}
+                </option>
+              ))}
+            </select>
+          </Campo>
+        )}
 
         <Campo rotulo="De" htmlFor="filtro-inicio">
           <input

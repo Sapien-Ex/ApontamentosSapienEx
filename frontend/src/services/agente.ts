@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 import type { MensagemHistorico, RespostaAgente } from '../lib/agente'
+import { usarSessao } from '../lib/api'
 
 // Servidor do agente (pasta agente/, porta 8001). É separado da API principal porque guarda a chave da OpenAI.
 const urlAgente = import.meta.env.VITE_AGENTE_URL
@@ -8,7 +9,7 @@ const urlAgente = import.meta.env.VITE_AGENTE_URL
 export const agenteConfigurado = Boolean(urlAgente)
 
 // Timeout maior que o da API: o agente pode chamar a OpenAI e várias tools antes de responder.
-const agenteApi = axios.create({ baseURL: urlAgente, timeout: 120_000 })
+const agenteApi = usarSessao(axios.create({ baseURL: urlAgente, timeout: 120_000 }))
 
 /** Manda a pergunta e o histórico; o signal permite cancelar pelo botão de parar. */
 export async function perguntarAoAgente(

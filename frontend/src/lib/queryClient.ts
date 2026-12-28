@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
+import { assinarSessao } from './sessao'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,3 +16,6 @@ export const queryClient = new QueryClient({
     },
   },
 })
+
+// Entrou ou saiu alguém: apaga os dados em memória, para uma pessoa não ver os da anterior.
+assinarSessao(() => queryClient.clear())

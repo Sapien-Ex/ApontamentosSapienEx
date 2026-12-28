@@ -4,7 +4,7 @@ Interface do SapienTrack (apontamento de horas da SapienEx). React + TypeScript 
 
 ## Como rodar (PowerShell)
 
-Pré-requisitos: Node 20+ e a API rodando em `http://127.0.0.1:8000` (veja o `backend`).
+Pré-requisitos: Node 20+, a API rodando em `http://127.0.0.1:8000` e um acesso para entrar (veja `criar_admin` no [README do backend](../backend/README.md)).
 
 ```powershell
 cd frontend
@@ -29,12 +29,20 @@ A porta 5173 é fixa (`strictPort`), porque o CORS da API libera essa origem por
 
 ```
 src/
-  lib/          api (Axios), queryClient, datas, horas, erros (+ testes)
+  lib/          api (Axios), sessao, queryClient, datas, horas, erros (+ testes)
   services/     chamadas à API e hooks do TanStack Query
   types/        contrato da API
   components/   layout e componentes de interface
-  pages/        funcionarios/ e apontamentos/
+  pages/        login/, funcionarios/, apontamentos/ e assistente/
 ```
+
+## Login e permissões
+
+- **Sessão**: o token fica no `sessionStorage` (`lib/sessao.ts`). Sobrevive ao F5 e some ao fechar a aba; cada aba tem o próprio login.
+- **Token nas chamadas**: `usarSessao` (`lib/api.ts`) manda o token para a API e para o agente. Se um deles responder 401, a sessão termina e a tela de login aparece.
+- **Trocar de pessoa** apaga os dados em memória e a conversa do assistente.
+- **Papéis**: o FUNCIONARIO não vê a página de funcionários nem o filtro por pessoa. Isso só organiza a tela: quem protege os dados é o backend.
+- **Criar acessos**: ainda não há tela. O administrador usa `POST /usuarios/` no Swagger da API.
 
 ## Regras importantes
 

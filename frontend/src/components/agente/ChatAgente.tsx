@@ -1,13 +1,22 @@
 import { RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { agenteConfigurado, useSaudeAgente } from '../../services/agente'
+import { useUsuario } from '../sessao/usuarioContexto'
 import AIComposer from '../ui/ai-composer'
 import { useChatAgente } from './chatAgenteContexto'
+
+// O FUNCIONARIO só consulta os próprios dados: perguntas sobre a equipe não serviriam.
+const SUGESTOES_FUNCIONARIO = [
+  'Quantas horas eu fiz neste período?',
+  'Que dias eu não apontei neste período?',
+  'Mostre meus apontamentos da semana passada',
+]
 
 /** Liga o componente visual (AIComposer) à conversa compartilhada. Usado no widget e na página. */
 export function ChatAgente({ acoes, autoFocus = false }: { acoes?: ReactNode; autoFocus?: boolean }) {
   const { mensagens, ocupado, enviar, parar, limpar } = useChatAgente()
   const saude = useSaudeAgente()
+  const { papel } = useUsuario()
 
   // null enquanto a primeira checagem do /health não terminou.
   const online = !agenteConfigurado ? false : saude.isPending ? null : saude.isSuccess
@@ -20,6 +29,7 @@ export function ChatAgente({ acoes, autoFocus = false }: { acoes?: ReactNode; au
       onParar={parar}
       online={online}
       autoFocus={autoFocus}
+      sugestoes={papel === 'ADMIN' ? undefined : SUGESTOES_FUNCIONARIO}
       acoesCabecalho={
         <>
           {/* "Nova conversa" só aparece quando já existe conversa */}

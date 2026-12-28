@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { ChatAgenteProvider } from '../agente/ChatAgenteProvider'
 import { WidgetAgente } from '../agente/WidgetAgente'
+import { MenuUsuario } from '../sessao/MenuUsuario'
+import { useUsuario } from '../sessao/usuarioContexto'
 
 function ItemMenu({ to, icone, children }: { to: string; icone: ReactNode; children: ReactNode }) {
   return (
@@ -22,6 +24,7 @@ function ItemMenu({ to, icone, children }: { to: string; icone: ReactNode; child
 }
 
 export function AppLayout() {
+  const ehAdmin = useUsuario().papel === 'ADMIN'
   return (
     // O provider fica em volta de tudo: widget e página "Assistente" compartilham a mesma conversa.
     <ChatAgenteProvider>
@@ -31,21 +34,25 @@ export function AppLayout() {
           <span className="text-xl font-bold tracking-tight">
             Sapien<span className="text-accent">Track</span>
           </span>
-          <span className="hidden border-l border-white/20 pl-3 text-sm text-white/70 sm:inline">
+          <span className="hidden border-l border-white/20 pl-3 text-sm text-white/70 lg:inline">
             Apontamento de horas · SapienEx
           </span>
-          {/* Widget do assistente no canto direito do cabeçalho */}
-          <WidgetAgente />
+          <div className="ml-auto flex items-center gap-3">
+            <WidgetAgente />
+            <MenuUsuario />
+          </div>
         </header>
 
         <div className="flex flex-1 flex-col md:flex-row">
           <nav aria-label="Menu principal" className="border-b border-slate-200 bg-white md:w-56 md:shrink-0 md:border-r md:border-b-0">
             <ul className="flex gap-1 p-2 md:flex-col md:p-3">
-              <li>
-                <ItemMenu to="/funcionarios" icone={<Users className="size-4" aria-hidden />}>
-                  Funcionários
-                </ItemMenu>
-              </li>
+              {ehAdmin && (
+                <li>
+                  <ItemMenu to="/funcionarios" icone={<Users className="size-4" aria-hidden />}>
+                    Funcionários
+                  </ItemMenu>
+                </li>
+              )}
               <li>
                 <ItemMenu to="/apontamentos" icone={<ClipboardList className="size-4" aria-hidden />}>
                   Apontamentos

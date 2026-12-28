@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios'
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { historicoParaEnvio, type MensagemChat } from '../../lib/agente'
 import { mensagemDeErro } from '../../lib/erros'
 import { agenteConfigurado, perguntarAoAgente } from '../../services/agente'
@@ -14,6 +14,8 @@ export function ChatAgenteProvider({ children }: { children: ReactNode }) {
   const [mensagens, setMensagens] = useState<MensagemChat[]>([])
   // Permite cancelar a pergunta em andamento (botão de parar).
   const controle = useRef<AbortController | null>(null)
+  // Saiu do sistema com uma pergunta em andamento: cancela.
+  useEffect(() => () => controle.current?.abort(), [])
   const ocupado = mensagens.some((m) => m.estado === 'pensando')
 
   // Atualiza uma mensagem pelo id, sem mexer nas outras.
