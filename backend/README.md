@@ -61,7 +61,7 @@ Ficam no `.env` da raiz do repositório.
 | `GET /auth/eu`, `POST /auth/trocar-senha` | sim | sim |
 | `/usuarios` | tudo | não |
 | `GET /funcionarios` | todos | só ele mesmo |
-| `POST`, `PATCH` e `DELETE /funcionarios` | sim | não |
+| `POST`, `PATCH` e `DELETE /funcionarios`, `POST /funcionarios/{id}/reativar` | sim | não |
 | `/apontamentos` | todos | ver, lançar, editar e excluir só os próprios |
 
 - **401:** sem token, token vencido ou acesso desativado. É preciso fazer login de novo.
@@ -69,6 +69,7 @@ Ficam no `.env` da raiz do repositório.
 - **429 no login:** depois de 5 senhas erradas, o e-mail fica bloqueado por 15 minutos (o cabeçalho `Retry-After` diz quantos segundos faltam). Redefinir a senha em `PATCH /usuarios/{id}` libera na hora. A contagem fica na memória da API: reiniciar zera, e é por isso que ela deve rodar com **um processo só** (sem `--workers`).
 - O login responde igual, e no mesmo tempo, para senha errada e para e-mail que não existe.
 - `DELETE /funcionarios/{id}` não apaga: desativa o funcionário e o acesso dele, e o token para de valer na hora.
+- `POST /funcionarios/{id}/reativar` reativa só o funcionário. O acesso dele é reativado à parte, em `PATCH /usuarios/{id}`.
 - Trocar a senha não derruba os tokens já emitidos: eles valem até vencer.
 
 ## Testes

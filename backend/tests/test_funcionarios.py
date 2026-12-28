@@ -50,6 +50,7 @@ def test_admin_recebe_404_de_funcionario_inexistente(como_admin):
     assert como_admin.get(rota).status_code == 404
     assert como_admin.patch(rota, json={"nome": "X"}).status_code == 404
     assert como_admin.delete(rota).status_code == 404
+    assert como_admin.post(f"{rota}/reativar").status_code == 404
 
 
 def test_funcionario_ve_so_a_si_mesmo(como_ana, ana, bruno):
@@ -69,6 +70,7 @@ def test_funcionario_nao_escreve_nem_nos_proprios_dados(como_ana, ana):
     assert como_ana.post("/funcionarios/", json=novo).status_code == 403
     assert como_ana.patch(rota, json={"nivel": "SENIOR"}).status_code == 403
     assert como_ana.delete(rota).status_code == 403
+    assert como_ana.post(f"{rota}/reativar").status_code == 403
 
 
 def test_desativar_funcionario_desativa_o_acesso_dele(
@@ -80,6 +82,23 @@ def test_desativar_funcionario_desativa_o_acesso_dele(
     assert resposta.json()["ativo"] is False
     assert como_admin.get(f"/usuarios/{usuario_ana.id}").json()["ativo"] is False
     assert como_ana.get("/auth/eu").status_code == 401
+
+
+def test_reativar_funcionario_nao_devolve_o_acesso_sozinho(
+    como_admin, como_ana, ana, usuario_ana
+):
+    como_admin.delete(f"/funcionarios/{ana.id}")
+
+    resposta = como_admin.post(f"/funcionarios/{ana.id}/reativar")
+
+    assert resposta.status_code == 200
+    assert como_admin.get(f"/funcionarios/{ana.id}").json()["ativo"] is True
+    assert como_ana.get("/auth/eu").status_code == 401
+
+    # Agora o admin pode devolver o acesso (com o funcionário inativo, daria 422).
+    rota_acesso = f"/usuarios/{usuario_ana.id}"
+    assert como_admin.patch(rota_acesso, json={"ativo": True}).status_code == 200
+    assert como_ana.get("/auth/eu").status_code == 200
 
 
 def test_admin_nao_desativa_o_proprio_funcionario(cliente, criar_usuario, ana):

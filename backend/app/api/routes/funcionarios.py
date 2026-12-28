@@ -73,3 +73,15 @@ def desativar_funcionario(
     session: SessionDep, funcionario_id: UUID, admin: AdminLogado
 ):
     return funcionario_service.desativar(session, funcionario_id, admin)
+
+
+# Rota própria, e não um "ativo" no PATCH: por lá daria para desativar o funcionário
+# sem desativar o acesso dele.
+@router.post(
+    "/{funcionario_id}/reativar",
+    response_model=FuncionarioRead,
+    status_code=HTTPStatus.OK,
+    dependencies=[Depends(admin_logado)],
+)
+def reativar_funcionario(session: SessionDep, funcionario_id: UUID):
+    return funcionario_service.reativar(session, funcionario_id)
