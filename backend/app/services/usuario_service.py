@@ -1,3 +1,4 @@
+import math
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -5,7 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.seguranca import gerar_hash, senha_confere
+from app.core.limite_login import limite_login
+from app.core.seguranca import HASH_FICTICIO, gerar_hash, senha_confere
 from app.models.funcionario import Funcionario
 from app.models.usuario import Papel, Usuario
 from app.schemas.usuario import TrocaDeSenha, UsuarioCreate, UsuarioUpdate
@@ -18,15 +20,32 @@ def normalizar_email(email: str) -> str:
 def autenticar(session: Session, email: str, senha: str) -> Usuario:
     email_normalizado = normalizar_email(email)
 
+    # Vale também para e-mail que não existe: bloquear só os reais entregaria quais são.
+    espera = limite_login.registrar_tentativa(email_normalizado)
+    if espera > 0:
+        minutos = math.ceil(espera / 60)
+        raise HTTPException(
+            status_code=429,
+            detail="Muitas tentativas com a senha errada. Tente de novo em "
+            f"{minutos} {'minuto' if minutos == 1 else 'minutos'} "
+            "ou fale com o administrador.",
+            headers={"Retry-After": str(espera)},
+        )
+
     consulta = select(Usuario).where(Usuario.email == email_normalizado)
     usuario = session.scalars(consulta).first()
 
-    if usuario is None or not senha_confere(senha, usuario.senha_hash):
+    # A senha é conferida mesmo sem usuário, para os dois casos levarem o mesmo tempo.
+    senha_certa = senha_confere(senha, usuario.senha_hash if usuario else HASH_FICTICIO)
+    if usuario is None or not senha_certa:
         raise HTTPException(
             status_code=401,
             detail="E-mail ou senha inválidos.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    limite_login.liberar(email_normalizado)
+
     if not usuario.ativo:
         raise HTTPException(
             status_code=403,
@@ -140,6 +159,9 @@ def atualizar(
         setattr(usuario, campo, valor)
 
     session.commit()
+    if dados.senha is not None:
+        # Quem errou a senha até bloquear entra com a nova na hora.
+        limite_login.liberar(usuario.email)
     session.refresh(usuario)
     return usuario
 

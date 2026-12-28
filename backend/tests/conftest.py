@@ -40,6 +40,7 @@ settings.database_url = _conferir_banco_de_teste()
 from fastapi.testclient import TestClient
 
 from app.core.database import engine, get_db
+from app.core.limite_login import limite_login
 from app.core.seguranca import criar_token, gerar_hash
 from app.main import app
 from app.models import Funcionario, Nivel, Papel, Usuario
@@ -58,6 +59,12 @@ def tabelas() -> None:
         conexao.execute(text("DROP SCHEMA public CASCADE"))
         conexao.execute(text("CREATE SCHEMA public"))
     command.upgrade(Config(Path(__file__).parents[1] / "alembic.ini"), "head")
+
+
+@pytest.fixture(autouse=True)
+def sem_bloqueio_de_login() -> None:
+    # A contagem fica na memória, então o rollback do banco não a desfaz.
+    limite_login.limpar()
 
 
 @pytest.fixture
