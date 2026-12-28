@@ -32,7 +32,7 @@ uv run python -m app.criar_admin
 uv run python -m fastapi dev app/main.py
 ```
 
-O `criar_admin` pede e-mail e senha e cria o primeiro administrador. Só é necessário uma vez: os outros acessos são criados por ele em `POST /usuarios/`.
+O `criar_admin` pede e-mail e senha e cria o primeiro administrador. Só é necessário uma vez: os outros acessos são criados por ele na tela **Usuários**.
 
 A API sobe em http://127.0.0.1:8000 e a documentação interativa (Swagger) em http://127.0.0.1:8000/docs. Para testar as rotas, clique em **Authorize** e use o e-mail no campo `username`.
 
@@ -66,6 +66,8 @@ Ficam no `.env` da raiz do repositório.
 
 - **401:** sem token, token vencido ou acesso desativado. É preciso fazer login de novo.
 - **403:** o login é válido, mas a pessoa não tem permissão. O próprio login também responde 403 se o acesso estiver desativado.
+- **429 no login:** depois de 5 senhas erradas, o e-mail fica bloqueado por 15 minutos (o cabeçalho `Retry-After` diz quantos segundos faltam). Redefinir a senha em `PATCH /usuarios/{id}` libera na hora. A contagem fica na memória da API: reiniciar zera, e é por isso que ela deve rodar com **um processo só** (sem `--workers`).
+- O login responde igual, e no mesmo tempo, para senha errada e para e-mail que não existe.
 - `DELETE /funcionarios/{id}` não apaga: desativa o funcionário e o acesso dele, e o token para de valer na hora.
 - Trocar a senha não derruba os tokens já emitidos: eles valem até vencer.
 

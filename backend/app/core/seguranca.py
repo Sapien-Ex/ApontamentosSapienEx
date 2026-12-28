@@ -1,3 +1,4 @@
+import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -13,6 +14,11 @@ ALGORITMO = "HS256"
 
 def gerar_hash(senha: str) -> str:
     return password_hash.hash(senha)
+
+
+# Senha que ninguém sabe. Serve para o login gastar o mesmo tempo quando o e-mail
+# não existe: sem isso, a resposta mais rápida entregaria quem tem acesso.
+HASH_FICTICIO = gerar_hash(secrets.token_urlsafe())
 
 
 def senha_confere(senha: str, senha_hash: str) -> bool:
