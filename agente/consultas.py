@@ -1,6 +1,6 @@
 """As consultas do agente: a regra de negócio por trás de cada tool.
 
-Papel deste arquivo (os "use cases" do voice-agent): recebe valores já
+Papel deste arquivo: recebe valores já
 convertidos (date, id em texto), busca os dados na API do SapienTrack e faz as
 contas. Não sabe nada de OpenAI nem de JSON: quem converte os argumentos que o
 modelo mandou e transforma o resultado em texto é o handlers.py.

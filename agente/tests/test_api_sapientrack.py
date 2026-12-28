@@ -5,7 +5,7 @@ from datetime import date
 import httpx
 import pytest
 
-from api_sapientrack import ApiSapienTrack, ErroApi
+from api_sapientrack import ApiSapienTrack, ErroApi, ErroSessao
 
 
 def criar_api(responder):
@@ -54,3 +54,51 @@ def test_api_fora_do_ar():
     assert api.saude() is False
     with pytest.raises(ErroApi, match="Não foi possível acessar"):
         api.listar_funcionarios()
+
+
+def test_cada_copia_usa_o_proprio_token():
+    enviados = []
+
+    def responder(request: httpx.Request):
+        enviados.append(request.headers.get("Authorization"))
+        return httpx.Response(200, json=[])
+
+    api = criar_api(responder)
+    da_ana = api.com_token("token-da-ana")
+    do_bruno = api.com_token("token-do-bruno")
+
+    # Intercaladas, como duas pessoas perguntando ao mesmo tempo.
+    da_ana.listar_funcionarios()
+    do_bruno.listar_funcionarios()
+    da_ana.listar_funcionarios()
+    api.listar_funcionarios()
+
+    assert enviados == ["Bearer token-da-ana", "Bearer token-do-bruno", "Bearer token-da-ana", None]
+
+
+def test_401_vira_erro_de_sessao():
+    api = criar_api(lambda request: httpx.Response(401, json={"detail": "Faça login de novo."}))
+
+    with pytest.raises(ErroSessao, match="Faça login de novo."):
+        api.usuario_logado()
+    # Se fosse um ErroApi, o handlers.py o esconderia do servidor.
+    assert not issubclass(ErroSessao, ErroApi)
+
+
+def test_login_manda_formulario_e_devolve_o_token():
+    pedidos = []
+
+    def responder(request: httpx.Request):
+        pedidos.append(request)
+        return httpx.Response(200, json={"access_token": "abc", "token_type": "bearer"})
+
+    assert criar_api(responder).login("ana@sapienex.com", "senha") == "abc"
+    assert pedidos[0].url.path == "/auth/login"
+    assert pedidos[0].content == b"username=ana%40sapienex.com&password=senha"
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_login_recusado_mostra_a_mensagem_da_api(status):
+    api = criar_api(lambda request: httpx.Response(status, json={"detail": "Motivo da API."}))
+    with pytest.raises(ErroSessao, match="Motivo da API."):
+        api.login("ana@sapienex.com", "errada")

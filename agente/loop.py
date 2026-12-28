@@ -50,6 +50,7 @@ def responder(
     historico: list,
     hoje: date,
     tool_log: list | None = None,
+    usuario: dict | None = None,
 ) -> str:
     """Um turno: recebe o historico já com a pergunta nova do usuário e devolve o
     texto da resposta. O historico sai daqui maior (pedidos e resultados de tool,
@@ -61,9 +62,11 @@ def responder(
         {"nome": "resumo_horas",
          "argumentos": '{"inicio": "2026-11-20", ...}',  # a string que veio da OpenAI
          "resultado": '{"periodo": ...}'}                # a string que o executar_tool devolveu
+
+    usuario é quem está perguntando (GET /auth/eu); vai para as instruções do modelo.
     """
 
-    instrucoes = montar_instrucoes(hoje)
+    instrucoes = montar_instrucoes(hoje, usuario)
 
     for _ in range(MAX_VOLTAS):
         resposta = cliente.responses.create(

@@ -39,10 +39,31 @@ def formatar_hoje(hoje: date) -> str:
     return f"{DIAS_DA_SEMANA[hoje.weekday()]}, {hoje:%d/%m/%Y} ({hoje.isoformat()})"
 
 
-def montar_instrucoes(hoje: date) -> str:
-    """Texto fixo + a data de hoje (em Brasília, quem calcula é o chamador)."""
+def descrever_usuario(usuario: dict) -> str:
+    """Diz ao modelo quem está perguntando. usuario é a resposta do GET /auth/eu.
+
+    Não é o que protege os dados (isso é o backend, pelo token): serve para o modelo
+    entender "eu" e não dizer que um colega não existe só porque a API não o mostrou.
+    """
+    nome = usuario["funcionario_nome"]
+    quem = f"Quem está perguntando é {nome}" if nome else "Quem está perguntando não tem cadastro de funcionário"
+
+    if usuario["papel"] == "ADMIN":
+        return f"{quem}, com acesso de administrador: pode consultar todos os funcionários."
     return (
+        f"{quem}, com acesso de funcionário: as tools só devolvem os dados dessa pessoa. "
+        "Se perguntarem sobre outra pessoa ou sobre a equipe, explique que esse acesso só "
+        "permite consultar os próprios dados; não diga que a outra pessoa não existe."
+    )
+
+
+def montar_instrucoes(hoje: date, usuario: dict | None = None) -> str:
+    """Texto fixo + a data de hoje (em Brasília, quem calcula é o chamador) + quem pergunta."""
+    texto = (
         f"{INSTRUCOES_BASE}\n"
         f"Hoje é {formatar_hoje(hoje)}. "
         "Use essa data para entender 'hoje', 'ontem', 'esta semana' e 'este período'."
     )
+    if usuario is not None:
+        texto += f"\n{descrever_usuario(usuario)}"
+    return texto

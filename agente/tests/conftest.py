@@ -30,6 +30,11 @@ APONTAMENTOS = [
 ]
 
 
+# O que o GET /auth/eu devolve.
+USUARIO_ADMIN = {"email": "admin@sapienex.com", "papel": "ADMIN", "funcionario_nome": None}
+USUARIO_ANA = {"email": "ana@sapienex.com", "papel": "FUNCIONARIO", "funcionario_nome": "Ana Souza"}
+
+
 class ApiFalsa:
     """Imita a ApiSapienTrack filtrando listas em memória, com as mesmas regras da API real."""
 
@@ -37,6 +42,14 @@ class ApiFalsa:
         self.funcionarios = funcionarios
         self.apontamentos = apontamentos
         self.buscas = []  # cada (inicio, fim) pedido à API, para conferir as fatias
+        self.tokens = []  # cada token recebido em com_token
+
+    def com_token(self, token):
+        self.tokens.append(token)
+        return self
+
+    def usuario_logado(self):
+        return USUARIO_ADMIN
 
     def listar_funcionarios(self, ativo=None):
         return [f for f in self.funcionarios if ativo is None or f["ativo"] == ativo]
